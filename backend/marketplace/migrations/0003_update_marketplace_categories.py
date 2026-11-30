@@ -2,11 +2,26 @@
 from django.db import migrations
 
 
-def update_categories(apps, schema_editor):
+def replace_categories(apps, schema_editor):
     Category = apps.get_model("marketplace", "Category")
 
-    # Preserve existing categories but deactivate them.
-    Category.objects.all().update(is_active=False)
+    old_categories = [
+        "Tomatoes",
+        "Potatoes",
+        "Onions",
+        "Maize",
+        "Beans",
+        "Avocados",
+        "Bananas",
+        "Cabbages",
+        "Sukuma Wiki",
+        "Carrots",
+        "Mangoes",
+        "Capsicum",
+    ]
+
+    # Delete the original categories created in migration 0002.
+    Category.objects.filter(name__in=old_categories).delete()
 
     new_categories = [
         "Vegetables",
@@ -26,9 +41,7 @@ def update_categories(apps, schema_editor):
     for name in new_categories:
         Category.objects.get_or_create(
             name=name,
-            defaults={
-                "is_active": True,
-            },
+            defaults={"is_active": True},
         )
 
 
@@ -40,7 +53,7 @@ class Migration(migrations.Migration):
 
     operations = [
         migrations.RunPython(
-            update_categories,
+            replace_categories,
             migrations.RunPython.noop,
         ),
     ]
