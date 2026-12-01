@@ -186,11 +186,6 @@ SPECTACULAR_SETTINGS = {
     "VERSION": "1.0.0",
 }
 
-CORS_ALLOWED_ORIGINS = [
-    "http://localhost:5173",
-    "http://127.0.0.1:5173",
-]
-
 SMS_ENABLED = os.getenv("SMS_ENABLED", "False").lower() == "true"
 SMS_PROVIDER = os.getenv("SMS_PROVIDER", "console").lower()
 
@@ -276,7 +271,9 @@ if not DEBUG:
 
     SECURE_HSTS_SECONDS = 3600
     SECURE_HSTS_INCLUDE_SUBDOMAINS = True
-
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    SECURE_HSTS_PRELOAD = False
+    SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"
 STORAGES = {
     "default": {
         "BACKEND": "cloudinary_storage.storage.MediaCloudinaryStorage",
