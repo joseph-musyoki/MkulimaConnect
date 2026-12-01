@@ -49,9 +49,27 @@ def pending_orders(farmer, limit=5):
     return list(Order.objects.filter(farmer=farmer, status=Order.Status.PENDING).order_by("-created_at")[:limit])
 
 
+def orders_to_prepare(farmer, limit=5):
+    return list(Order.objects.filter(farmer=farmer, status=Order.Status.PAID).order_by("-created_at")[:limit])
+
+
+def orders_to_mark_ready(farmer, limit=5):
+    return list(Order.objects.filter(farmer=farmer, status=Order.Status.PROCESSING).order_by("-created_at")[:limit])
+
+
 def accept_order(farmer, order_id):
     order = Order.objects.get(pk=order_id, farmer=farmer)
     return order_services.accept_order(order, farmer)
+
+
+def prepare_order(farmer, order_id):
+    order = Order.objects.get(pk=order_id, farmer=farmer)
+    return order_services.start_processing(order, farmer)
+
+
+def mark_ready_for_pickup(farmer, order_id):
+    order = Order.objects.get(pk=order_id, farmer=farmer)
+    return order_services.mark_ready_for_pickup(order, farmer)
 
 
 def recent_deliveries(farmer, limit=4):

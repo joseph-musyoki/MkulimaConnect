@@ -8,7 +8,7 @@ from .gateway import con, end
 from .validators import clean_name, parse_positive_decimal
 
 MAIN_MENU = ("Welcome to MkulimaConnect\n1. List Produce\n2. My Orders\n3. Accept Order\n"
-             "4. Delivery Status\n5. Payment Status")
+             "4. Prepare Order\n5. Mark Ready for Pickup\n6. Delivery Status\n7. Payment Status\n0. Exit")
 UNREGISTERED_MENU = "Welcome to MkulimaConnect\n1. Register as farmer\n2. Exit"
 INVALID = "Invalid choice. "
 
@@ -44,13 +44,30 @@ def main_menu(session, farmer, text):
         lines = "\n".join(f"{i}. {o.reference[-6:]} KSh{o.total_amount:.0f}" for i, o in enumerate(orders, 1))
         return con(f"Pending orders\n{lines}\n0. Back")
     if text == "4":
+        orders = services.orders_to_prepare(farmer)
+        if not orders:
+            return end("You have no paid orders to prepare.")
+        sessions.set_state(session, "PREPARE_SELECT", order_ids=[o.pk for o in orders])
+        lines = "\n".join(f"{i}. {o.reference[-6:]} KSh{o.total_amount:.0f}" for i, o in enumerate(orders, 1))
+        return con(f"Orders to prepare\n{lines}\n0. Back")
+    if text == "5":
+        orders = services.orders_to_mark_ready(farmer)
+        if not orders:
+            return end("You have no orders being prepared.")
+        sessions.set_state(session, "READY_SELECT", order_ids=[o.pk for o in orders])
+        lines = "\n".join(f"{i}. {o.reference[-6:]} KSh{o.total_amount:.0f}" for i, o in enumerate(orders, 1))
+        return con(f"Orders being prepared\n{lines}\n0. Back")
+    if text == "6":
         ds = services.recent_deliveries(farmer)
         body = "\n".join(f"{d.order.reference[-6:]}: {d.get_status_display()}" for d in ds)
         return end(f"Deliveries\n{body}" if ds else "No deliveries yet.")
-    if text == "5":
+    if text == "7":
         lines = services.payment_lines(farmer)
         body = "\n".join(f"{ref[-6:]}: {st}" for ref, st in lines)
         return end(f"Payments\n{body}" if lines else "No payments yet.")
+    if text == "0":
+        sessions.terminate(session)
+        return end("Thank you for using MkulimaConnect.")
     return con(INVALID + MAIN_MENU)
 
 
@@ -158,11 +175,53 @@ def accept_confirm(session, farmer, text):
     return end(f"Order {order.reference[-6:]} accepted. The buyer will now pay.")
 
 
+def _select_workflow_order(session, text, state, prompt):
+    ids = session.data.get("order_ids", [])
+    if not text.isdigit() or not 1 <= int(text) <= len(ids):
+        return con(INVALID + "Choose a number from the list or 0 to go back.")
+    sessions.set_state(session, state, order_id=ids[int(text) - 1])
+    return con(prompt)
+
+
+def prepare_select(session, farmer, text):
+    return _select_workflow_order(session, text, "PREPARE_CONFIRM", "Start preparing this order?\n1. Yes\n0. Cancel")
+
+
+def prepare_confirm(session, farmer, text):
+    if text != "1":
+        return con(INVALID + "1. Yes\n0. Cancel")
+    try:
+        order = services.prepare_order(farmer, session.data["order_id"])
+    except Exception as exc:
+        sessions.terminate(session)
+        return end(f"Could not prepare order: {getattr(exc, 'detail', exc)}"[:150])
+    sessions.terminate(session)
+    return end(f"Order {order.reference[-6:]} is being prepared.")
+
+
+def ready_select(session, farmer, text):
+    return _select_workflow_order(session, text, "READY_CONFIRM", "Mark this order ready for pickup?\n1. Yes\n0. Cancel")
+
+
+def ready_confirm(session, farmer, text):
+    if text != "1":
+        return con(INVALID + "1. Yes\n0. Cancel")
+    try:
+        order = services.mark_ready_for_pickup(farmer, session.data["order_id"])
+    except Exception as exc:
+        sessions.terminate(session)
+        return end(f"Could not mark ready: {getattr(exc, 'detail', exc)}"[:150])
+    sessions.terminate(session)
+    return end(f"Order {order.reference[-6:]} is ready for pickup.")
+
+
 STATE_HANDLERS = {
     "MAIN_MENU": main_menu, "REG_NAME": reg_name, "REG_COUNTY": reg_county, "REG_LOCATION": reg_location,
     "REG_CONFIRM": reg_confirm, "LIST_SELECT": list_select, "LIST_NAME": list_name, "LIST_QTY": list_qty,
     "LIST_PRICE": list_price, "LIST_CONFIRM": list_confirm, "ACCEPT_SELECT": accept_select,
     "ACCEPT_CONFIRM": accept_confirm,
+    "PREPARE_SELECT": prepare_select, "PREPARE_CONFIRM": prepare_confirm,
+    "READY_SELECT": ready_select, "READY_CONFIRM": ready_confirm,
 }
 
 

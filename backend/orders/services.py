@@ -149,7 +149,7 @@ def cancel_order(order, user, reason="") -> Order:
     role = ROLE_ADMIN if is_admin(user) else user.role
     if not state_machine.can_cancel(order.status, role):
         raise BusinessRuleError(f"An order that is '{order.status}' can no longer be cancelled by you. Contact support.")
-    was_paid = order.status in (S.PAID, S.PROCESSING)
+    was_paid = order.status in (S.PAID, S.PROCESSING, S.READY_FOR_PICKUP)
     note = reason + (" [REFUND REVIEW REQUIRED]" if was_paid else "")
     _transition(order, S.CANCELLED, actor=user, note=note, cancellation_reason=reason, cancelled_by=user)
     _release_all(order)
@@ -178,6 +178,13 @@ def start_processing(order, farmer) -> Order:
     order = _lock(order)
     _assert_farmer_of(order, farmer)
     return _transition(order, S.PROCESSING, actor=farmer, note="Farmer is preparing the produce")
+
+
+@transaction.atomic
+def mark_ready_for_pickup(order, farmer) -> Order:
+    order = _lock(order)
+    _assert_farmer_of(order, farmer)
+    return _transition(order, S.READY_FOR_PICKUP, actor=farmer, note="Produce is prepared and ready for pickup")
 
 
 @transaction.atomic

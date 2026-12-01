@@ -61,7 +61,7 @@ def create_delivery_for_order(order, *, actor=None) -> Delivery:
     existing = Delivery.objects.filter(order=order).first()
     if existing:
         return existing
-    if order.status not in (Order.Status.PAID, Order.Status.PROCESSING):
+    if order.status not in (Order.Status.PAID, Order.Status.PROCESSING, Order.Status.READY_FOR_PICKUP):
         raise BusinessRuleError("A delivery can only be created for a paid order.")
     first_listing = order.items.select_related("listing").first().listing
     code = generate_numeric_code(6)
@@ -134,8 +134,8 @@ def update_status(delivery, user, new_status, *, latitude=None, longitude=None, 
     _assert_transition(delivery, new_status)
 
     if new_status == S.PICKUP_CONFIRMED:
-        if delivery.order.status != Order.Status.PROCESSING:
-            raise BusinessRuleError("The farmer has not marked this order as processing yet.")
+        if delivery.order.status != Order.Status.READY_FOR_PICKUP:
+            raise BusinessRuleError("The farmer has not marked this order as ready for pickup yet.")
         order_services.mark_dispatched(delivery.order, actor=user)
         delivery.picked_up_at = timezone.now()
     if new_status == S.FAILED_DELIVERY:

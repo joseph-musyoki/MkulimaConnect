@@ -6,7 +6,7 @@ import OrderRow from "../../components/orders/OrderRow";
 import useFetch from "../../hooks/useFetch";
 import { orderService } from "../../services/orderService";
 
-const TABS = [["", "All"], ["pending", "Needs response"], ["awaiting_payment", "Awaiting payment"], ["paid", "Paid"], ["processing", "Processing"], ["completed", "Completed"]];
+const TABS = [["", "All"], ["pending", "Needs response"], ["awaiting_payment", "Awaiting payment"], ["paid", "Paid"], ["processing", "Processing"], ["ready_for_pickup", "Ready for pickup"], ["completed", "Completed"]];
 
 export default function FarmerOrdersPage() {
   const [status, setStatus] = useState("pending");

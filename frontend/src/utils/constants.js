@@ -12,7 +12,7 @@ export const UNITS = [
 
 // Colour tone for each status badge (see index.css .badge-*)
 export const STATUS_TONE = {
-  pending: "amber", accepted: "blue", awaiting_payment: "amber", paid: "green", processing: "blue",
+  pending: "amber", accepted: "blue", awaiting_payment: "amber", paid: "green", processing: "blue", ready_for_pickup: "green",
   dispatched: "blue", delivered: "green", completed: "green", rejected: "red", cancelled: "red",
   available: "green", partially_reserved: "amber", reserved: "amber", unavailable: "grey", expired: "grey", deactivated: "grey",
   unassigned: "amber", assigned: "blue", pickup_confirmed: "blue", in_transit: "blue", failed_delivery: "red", returned: "red",

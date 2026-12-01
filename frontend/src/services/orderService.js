@@ -9,4 +9,5 @@ export const orderService = {
   reject: (id, reason) => api.post(`/orders/${id}/reject/`, { reason }).then((r) => r.data),
   cancel: (id, reason) => api.post(`/orders/${id}/cancel/`, { reason }).then((r) => r.data),
   process: (id) => api.post(`/orders/${id}/process/`).then((r) => r.data),
+  readyForPickup: (id) => api.post(`/orders/${id}/ready-for-pickup/`).then((r) => r.data),
 };

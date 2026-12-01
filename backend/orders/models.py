@@ -17,6 +17,7 @@ class Order(models.Model):
         AWAITING_PAYMENT = "awaiting_payment", "Awaiting payment"
         PAID = "paid", "Paid"
         PROCESSING = "processing", "Processing"
+        READY_FOR_PICKUP = "ready_for_pickup", "Ready for pickup"
         DISPATCHED = "dispatched", "Dispatched"
         DELIVERED = "delivered", "Delivered"
         COMPLETED = "completed", "Completed"

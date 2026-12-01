@@ -10,4 +10,5 @@ urlpatterns = [
     path("<int:pk>/reject/", views.RejectOrderView.as_view(), name="order-reject"),
     path("<int:pk>/cancel/", views.CancelOrderView.as_view(), name="order-cancel"),
     path("<int:pk>/process/", views.ProcessOrderView.as_view(), name="order-process"),
+    path("<int:pk>/ready-for-pickup/", views.ReadyForPickupView.as_view(), name="order-ready-for-pickup"),
 ]

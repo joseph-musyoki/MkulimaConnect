@@ -13,6 +13,7 @@ class EscrowWorkflowTests(TestCase):
         with self.assertRaises(BusinessRuleError):
             services.record_release(order=order, admin=admin, release_reference="B2C1")
         orders.start_processing(order, order.farmer)
+        orders.mark_ready_for_pickup(order, order.farmer)
         orders.mark_dispatched(order)
         orders.mark_delivered(order)
         services.mark_delivery_confirmed(order)

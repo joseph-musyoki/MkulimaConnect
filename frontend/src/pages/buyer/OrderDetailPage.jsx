@@ -52,7 +52,7 @@ export default function OrderDetailPage() {
         <div className="stack">
           {isBuyer && order.status === "awaiting_payment" && <PaymentPanel order={order} onPaid={reload} />}
           {isBuyer && order.status === "pending" && <NextSteps steps={["The farmer has been notified.", "You will be asked to pay as soon as they accept.", "Pay with M-Pesa on this page."]} />}
-          {isBuyer && ["paid", "processing"].includes(order.status) && <Alert type="success">Payment received. The farmer is preparing your produce. Your delivery code is in your Notifications — share it only when the produce arrives.</Alert>}
+          {isBuyer && ["paid", "processing", "ready_for_pickup"].includes(order.status) && <Alert type="success">Payment received. The farmer is preparing your produce. Your delivery code is in your Notifications — share it only when the produce arrives.</Alert>}
 
           {isFarmer && order.status === "pending" && (
             <div className="card"><h3>Respond to this order</h3><div className="row">
@@ -60,6 +60,7 @@ export default function OrderDetailPage() {
               <button className="btn btn-danger" onClick={() => setModal("reject")}>Reject</button></div></div>
           )}
           {isFarmer && order.status === "paid" && <div className="card"><h3>Payment received</h3><button className="btn btn-primary" disabled={busy} onClick={() => act(() => orderService.process(id), "Marked as processing")}>Start preparing order</button></div>}
+          {isFarmer && order.status === "processing" && <div className="card"><h3>Order preparation</h3><p>Package the produce before marking it ready for the transporter.</p><button className="btn btn-primary" disabled={busy} onClick={() => act(() => orderService.readyForPickup(id), "Marked ready for pickup")}>Mark ready for pickup</button></div>}
 
           {d && (
             <div className="card"><h3>Delivery</h3>

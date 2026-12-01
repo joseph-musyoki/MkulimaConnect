@@ -1,11 +1,11 @@
 """
 Order state machine: the ONLY place that decides which status changes are legal.
 
-    pending -> accepted -> awaiting_payment -> paid -> processing -> dispatched
+    pending -> accepted -> awaiting_payment -> paid -> processing -> ready_for_pickup -> dispatched
             -> delivered -> completed
     pending -> rejected
     (pending | accepted | awaiting_payment) -> cancelled   (buyer / farmer / admin)
-    (paid | processing) -> cancelled                       (admin only - refund review)
+    (paid | processing | ready_for_pickup) -> cancelled    (admin only - refund review)
 """
 from common.constants import ROLE_ADMIN, ROLE_BUYER, ROLE_FARMER
 from common.exceptions import BusinessRuleError
@@ -19,7 +19,8 @@ ALLOWED_TRANSITIONS = {
     S.ACCEPTED: {S.AWAITING_PAYMENT, S.CANCELLED},
     S.AWAITING_PAYMENT: {S.PAID, S.CANCELLED},
     S.PAID: {S.PROCESSING, S.CANCELLED},
-    S.PROCESSING: {S.DISPATCHED, S.CANCELLED},
+    S.PROCESSING: {S.READY_FOR_PICKUP, S.CANCELLED},
+    S.READY_FOR_PICKUP: {S.DISPATCHED, S.CANCELLED},
     S.DISPATCHED: {S.DELIVERED},
     S.DELIVERED: {S.COMPLETED},
     S.REJECTED: set(),
@@ -31,7 +32,7 @@ ALLOWED_TRANSITIONS = {
 CANCELLABLE_BY = {
     ROLE_BUYER: {S.PENDING, S.ACCEPTED, S.AWAITING_PAYMENT},
     ROLE_FARMER: {S.ACCEPTED, S.AWAITING_PAYMENT},
-    ROLE_ADMIN: {S.PENDING, S.ACCEPTED, S.AWAITING_PAYMENT, S.PAID, S.PROCESSING},
+    ROLE_ADMIN: {S.PENDING, S.ACCEPTED, S.AWAITING_PAYMENT, S.PAID, S.PROCESSING, S.READY_FOR_PICKUP},
 }
 
 

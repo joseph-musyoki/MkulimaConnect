@@ -95,6 +95,14 @@ class ProcessOrderView(_OrderActionView):
         return self.respond(services.start_processing(self.get_order(request, pk), request.user))
 
 
+class ReadyForPickupView(_OrderActionView):
+    """POST /orders/{id}/ready-for-pickup/ - farmer confirms preparation is complete."""
+    permission_classes = [IsFarmer]
+
+    def post(self, request, pk):
+        return self.respond(services.mark_ready_for_pickup(self.get_order(request, pk), request.user))
+
+
 class CancelOrderView(_OrderActionView):
     permission_classes = [IsAuthenticated, IsOrderParticipantOrAdmin]
 
